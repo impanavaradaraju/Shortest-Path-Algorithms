@@ -1,19 +1,11 @@
-"""Step 2: validate our Dijkstra against NetworkX on random start-destination pairs.
-
-Usage
-  python step2_validate_dijkstra.py --graphs toronto --pairs 100
-"""
 import argparse
 import math
 import random
 import time
-
 import networkx as nx
-
 from sp import loaders
 from sp.dijkstra import dijkstra
 from sp.graph import Graph
-
 
 def validate(g: Graph, pairs: int, seed: int) -> bool:
     rng = random.Random(seed)
@@ -44,7 +36,6 @@ def validate(g: Graph, pairs: int, seed: int) -> bool:
           f"| ours {t_ours / pairs * 1e3:.2f} ms/query, networkx {t_nx / pairs * 1e3:.2f} ms/query")
     return bad == 0
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--graphs", nargs="+", required=True, help="names cached by step 1, e.g. toronto")
@@ -53,7 +44,6 @@ def main():
     args = ap.parse_args()
     ok = all([validate(Graph.load(loaders.PROCESSED / f"{n}.pkl"), args.pairs, args.seed) for n in args.graphs])
     raise SystemExit(0 if ok else 1)
-
 
 if __name__ == "__main__":
     main()

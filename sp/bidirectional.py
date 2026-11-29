@@ -1,62 +1,18 @@
-
-"""Bidirectional Dijkstra's algorithm using two binary heaps.
-
-The forward search follows outgoing edges.
-The backward search follows incoming edges using a reverse adjacency list.
-"""
-
 from __future__ import annotations
-
 import heapq
-
 from .dijkstra import INF, SearchResult
 
 
 def build_reverse_adjacency(graph):
-    """Build reverse adjacency for a directed graph.
-
-    reverse_adj[v] contains (u, weight) for every original edge u -> v.
-
-    Build this once per graph and reuse it across queries when benchmarking.
-    """
     reverse_adj = [[] for _ in range(graph.n)]
 
     for u, neighbors in enumerate(graph.adj):
         for v, weight in neighbors:
             reverse_adj[v].append((u, weight))
-
     return reverse_adj
 
-
 def bidirectional_dijkstra(
-    graph,
-    source: int,
-    target: int,
-    return_path: bool = False,
-    reverse_adj=None,
-) -> SearchResult:
-    """Find an exact shortest path using bidirectional Dijkstra.
-
-    Parameters
-    ----------
-    graph:
-        Graph with non-negative edge weights.
-    source:
-        Starting node.
-    target:
-        Destination node.
-    return_path:
-        If True, reconstruct and return the shortest path.
-    reverse_adj:
-        Optional precomputed reverse adjacency list. If omitted,
-        it is constructed for this query.
-
-    Returns
-    -------
-    SearchResult
-        Distance, optional path, settled-node count, and heap counters.
-    """
-
+    graph, source: int, target: int, return_path: bool = False, reverse_adj=None,) -> SearchResult:
     if source == target:
         return SearchResult(
             distance=0.0,
@@ -70,15 +26,15 @@ def bidirectional_dijkstra(
     if reverse_adj is None:
         reverse_adj = build_reverse_adjacency(graph)
 
-    # Forward search: source -> target.
+    #Forward search: source -> target.
     dist_f = {source: 0.0}
     heap_f = [(0.0, source)]
 
-    # Backward search: target -> source in the reversed graph.
+    #Backward search: target -> source in the reversed graph.
     dist_b = {target: 0.0}
     heap_b = [(0.0, target)]
 
-    # Parent pointers are only needed when a path is requested.
+    #Parent pointers are only needed when a path is requested.
     parent_f = {source: -1} if return_path else None
     parent_b = {target: -1} if return_path else None
 
@@ -90,20 +46,16 @@ def bidirectional_dijkstra(
     heap_pops = 0
 
     def clean_heap(heap, distances):
-        """Remove outdated entries and return the smallest valid key."""
         nonlocal heap_pops
 
         while heap and heap[0][0] != distances.get(heap[0][1], INF):
             heapq.heappop(heap)
             heap_pops += 1
-
         if not heap:
             return INF
-
         return heap[0][0]
 
     def update_best(node, distance_f, distance_b):
-        """Update the best complete path found so far."""
         nonlocal best_distance, meeting_node
 
         candidate = distance_f + distance_b
@@ -117,15 +69,15 @@ def bidirectional_dijkstra(
         min_f = clean_heap(heap_f, dist_f)
         min_b = clean_heap(heap_b, dist_b)
 
-        # One search has no more reachable nodes.
+        #One search has no more reachable nodes.
         if min_f == INF or min_b == INF:
             break
 
-        # No shorter complete path can be found.
+        #No shorter complete path can be found.
         if best_distance <= min_f + min_b:
             break
 
-        # Expand the search with the smaller minimum distance.
+        #Expand the search with the smaller minimum distance.
         if min_f <= min_b:
 
             d, u = heapq.heappop(heap_f)

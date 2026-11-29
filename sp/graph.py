@@ -1,6 +1,4 @@
-"""Minimal graph container shared by every algorithm (same structure = fair timing)."""
 from __future__ import annotations
-
 import pickle
 from collections import deque
 from dataclasses import dataclass
@@ -26,7 +24,6 @@ class Graph:
     def summary(self) -> str:
         return f"{self.name}: n={self.n:,} nodes, m={self.m:,} arcs, coords={'yes' if self.coords else 'no'}"
 
-    # ---------- persistence ----------
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "wb") as f:
@@ -37,7 +34,6 @@ class Graph:
         with open(path, "rb") as f:
             return pickle.load(f)
 
-    # ---------- helpers ----------
     def to_networkx(self):
         """Only used for validation (NetworkX is not used by the algorithms themselves)."""
         import networkx as nx
@@ -50,7 +46,6 @@ class Graph:
         return G
 
     def largest_component(self) -> "Graph":
-        """Restrict to the largest weakly connected component and relabel nodes 0..k-1."""
         und = [set() for _ in range(self.n)]
         for u, nbrs in enumerate(self.adj):
             for v, _ in nbrs:
@@ -83,7 +78,6 @@ class Graph:
 
 
 def build_graph(name, n, edges, coords=None, directed=True) -> Graph:
-    """Build a Graph from (u, v, w) edges; parallel arcs keep the minimum weight, self-loops dropped."""
     best = [dict() for _ in range(n)]
     for u, v, w in edges:
         if u == v:

@@ -1,20 +1,15 @@
-
 import math
 import random
-
 import networkx as nx
 import pytest
-
 from sp.bidirectional import (
     bidirectional_dijkstra,
     build_reverse_adjacency,
 )
 from sp.graph import build_graph
 
-
 def random_graph(n=300, m=1200, seed=0, directed=True):
     rng = random.Random(seed)
-
     edges = [
         (
             rng.randrange(n),
@@ -23,15 +18,12 @@ def random_graph(n=300, m=1200, seed=0, directed=True):
         )
         for _ in range(m)
     ]
-
     return build_graph("random", n, edges, None, directed)
-
 
 @pytest.mark.parametrize("directed", [True, False])
 def test_matches_networkx(directed):
     graph = random_graph(directed=directed)
     reference = graph.to_networkx()
-
     reverse_adj = build_reverse_adjacency(graph)
     rng = random.Random(1)
 
@@ -52,13 +44,11 @@ def test_matches_networkx(directed):
             target,
             reverse_adj=reverse_adj,
         )
-
         assert math.isclose(
             result.distance,
             expected,
             rel_tol=1e-9,
         )
-
 
 def test_path_is_valid():
     graph = random_graph()
@@ -80,22 +70,17 @@ def test_path_is_valid():
             dict(graph.adj[u])[v]
             for u, v in zip(result.path, result.path[1:])
         )
-
         assert math.isclose(
             total_weight,
             result.distance,
             rel_tol=1e-9,
         )
 
-
 def test_source_equals_target():
     graph = random_graph()
-
     result = bidirectional_dijkstra(graph, 5, 5, return_path=True)
-
     assert result.distance == 0
     assert result.path == [5]
-
 
 def test_unreachable_target():
     graph = build_graph(
@@ -104,12 +89,9 @@ def test_unreachable_target():
         [(0, 1, 2.0), (2, 3, 3.0)],
         directed=True,
     )
-
     result = bidirectional_dijkstra(graph, 0, 3)
-
     assert result.distance == math.inf
     assert result.path is None
-
 
 def test_parallel_edges():
     graph = build_graph(
@@ -121,7 +103,5 @@ def test_parallel_edges():
             (1, 2, 3.0),
         ],
     )
-
     result = bidirectional_dijkstra(graph, 0, 2)
-
     assert result.distance == 5.0
