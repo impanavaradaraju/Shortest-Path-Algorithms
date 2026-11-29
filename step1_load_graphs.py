@@ -1,18 +1,9 @@
-"""Step 1: acquire every graph once, convert to sp.graph.Graph, cache in data/processed/.
-
-Usage examples
-  python step1_load_graphs.py --graphs toronto
-  python step1_load_graphs.py --graphs toronto dimacs-ny-d dimacs-ny-t snap random
-  python step1_load_graphs.py            # everything (GTA and Florida are large)
-"""
 import argparse
 import time
-
 from sp import loaders
 from sp.graph import Graph
 
 CHOICES = ["toronto", "gta", "dimacs-ny-d", "dimacs-ny-t", "dimacs-fla-d", "dimacs-fla-t", "snap", "random"]
-
 
 def build(name: str) -> Graph:
     if name == "toronto":
@@ -30,7 +21,6 @@ def build(name: str) -> Graph:
         return loaders.make_random_like(ref)
     raise ValueError(name)
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--graphs", nargs="+", choices=CHOICES, default=CHOICES)
@@ -47,7 +37,6 @@ def main():
         g = build(name)
         g.save(out)
         print(f"  {g.summary()}  ({time.perf_counter() - t0:.1f}s) -> {out}")
-
 
 if __name__ == "__main__":
     main()

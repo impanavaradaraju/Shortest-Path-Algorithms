@@ -1,11 +1,8 @@
-"""Graph acquisition. OSMnx is used only here; everything is converted to sp.graph.Graph."""
 from __future__ import annotations
-
 import gzip
 import random
 import urllib.request
 from pathlib import Path
-
 from .graph import Graph, build_graph
 
 RAW = Path("data/raw")
@@ -19,7 +16,6 @@ GTA_PLACES = [
 DIMACS_BASE = "http://www.diag.uniroma1.it/challenge9/data/USA-road-{kind}/USA-road-{kind}.{region}.{ext}.gz"
 SNAP_URL = "https://snap.stanford.edu/data/soc-Slashdot0811.txt.gz"
 
-
 def _download(url: str, dest: Path) -> Path:
     if dest.exists():
         return dest
@@ -31,8 +27,6 @@ def _download(url: str, dest: Path) -> Path:
         raise RuntimeError(f"Download failed ({e}). Download it manually from {url} and save it as {dest}") from e
     return dest
 
-
-# ---------------- OpenStreetMap (OSMnx) ----------------
 def load_osmnx(name: str, places) -> Graph:
     import osmnx as ox
 
@@ -44,8 +38,6 @@ def load_osmnx(name: str, places) -> Graph:
     edges = [(ids[u], ids[v], float(d["length"])) for u, v, d in G.edges(data=True)]  # metres
     return build_graph(name, len(ids), edges, coords, directed=True)
 
-
-# ---------------- DIMACS (9th Challenge) ----------------
 def parse_dimacs_gr(path: Path):
     n, edges = 0, []
     with gzip.open(path, "rt") as f:
@@ -57,16 +49,14 @@ def parse_dimacs_gr(path: Path):
                 edges.append((int(u) - 1, int(v) - 1, float(w)))
     return n, edges
 
-
 def parse_dimacs_co(path: Path, n: int):
     coords = [(0.0, 0.0)] * n
     with gzip.open(path, "rt") as f:
         for line in f:
             if line.startswith("v"):
                 _, i, x, y = line.split()
-                coords[int(i) - 1] = (int(x) / 1e6, int(y) / 1e6)       # micro-degrees -> degrees
+                coords[int(i) - 1] = (int(x) / 1e6, int(y) / 1e6)       
     return coords
-
 
 def load_dimacs(region: str, kind: str) -> Graph:
     """region: 'NY' or 'FLA'; kind: 'd' (distance) or 't' (travel time)."""
@@ -79,8 +69,6 @@ def load_dimacs(region: str, kind: str) -> Graph:
     g = build_graph(f"dimacs-{region.lower()}-{kind}", n, edges, coords, directed=True)
     return g.largest_component()
 
-
-# ---------------- Non-road graphs ----------------
 def load_snap() -> Graph:
     path = _download(SNAP_URL, RAW / "soc-Slashdot0811.txt.gz")
     ids, edges = {}, []
@@ -93,12 +81,11 @@ def load_snap() -> Graph:
                 if x not in ids:
                     ids[x] = len(ids)
             edges.append((ids[a], ids[b], 1.0))
-    g = build_graph("snap-slashdot", len(ids), edges, None, directed=False)  # treated as undirected, unit weights
+    g = build_graph("snap-slashdot", len(ids), edges, None, directed=False)  #treated as undirected, unit weights
     return g.largest_component()
 
 
 def make_random_like(ref: Graph, seed: int = 42) -> Graph:
-    """Erdos-Renyi G(n, m) with the same node and undirected-edge count as `ref`, unit weights."""
     rng = random.Random(seed)
     n, m = ref.n, ref.m // 2
     seen = set()

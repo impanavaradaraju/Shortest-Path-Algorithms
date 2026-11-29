@@ -1,17 +1,14 @@
-"""Dijkstra's algorithm (binary heap, lazy deletion) with search-effort counters."""
 from __future__ import annotations
-
 import heapq
 from dataclasses import dataclass
 
 INF = float("inf")
 
-
 @dataclass
 class SearchResult:
-    distance: float             # INF if target unreachable
-    path: list[int] | None      # node list source -> target (only if requested)
-    settled: int                # nodes whose final distance was fixed
+    distance: float             #INF if target unreachable
+    path: list[int] | None      #node list source -> target (only if requested)
+    settled: int                #nodes whose final distance was fixed
     heap_pushes: int
     heap_pops: int
 
@@ -21,7 +18,6 @@ class SearchResult:
 
 
 def dijkstra(graph, source: int, target: int, return_path: bool = False) -> SearchResult:
-    """Point-to-point Dijkstra; stops as soon as `target` is settled."""
     adj = graph.adj
     dist = {source: 0.0}
     parent = {source: -1} if return_path else None
@@ -31,7 +27,7 @@ def dijkstra(graph, source: int, target: int, return_path: bool = False) -> Sear
     while heap:
         d, u = heapq.heappop(heap)
         pops += 1
-        if d > dist[u]:          # stale heap entry (lazy deletion)
+        if d > dist[u]:          #stale heap entry (lazy deletion)
             continue
         settled += 1
         if u == target:
@@ -51,12 +47,10 @@ def dijkstra(graph, source: int, target: int, return_path: bool = False) -> Sear
                     parent[v] = u
                 heapq.heappush(heap, (nd, v))
                 pushes += 1
-
     return SearchResult(INF, None, settled, pushes, pops)
 
 
 def dijkstra_all(graph, source: int) -> dict[int, float]:
-    """Single-source distances to every reachable node (needed later for ALT preprocessing)."""
     adj = graph.adj
     dist = {source: 0.0}
     heap = [(0.0, source)]
