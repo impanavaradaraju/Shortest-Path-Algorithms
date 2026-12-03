@@ -1,0 +1,9 @@
+graph,nodes,pairs,algorithm,status,prep_ms,avg_settled,avg_heap_ops,avg_ms_per_query,speedup_vs_dijkstra
+toronto,27320,100,Dijkstra,PASS,0.0,12711.22,28996.61,36.2661,1.0
+toronto,27320,100,Bidirectional,PASS,43.88,9257.54,21218.38,31.0528,1.17
+toronto,27320,100,A*,PASS,119.85,5411.02,12926.07,25.2722,1.44
+toronto,27320,100,ALT (k=8),PASS,2714.52,1104.85,2672.46,9.7963,3.7
+gta,71116,100,Dijkstra,PASS,0.0,39259.14,87858.21,82.0263,1.0
+gta,71116,100,Bidirectional,PASS,145.04,31084.05,69820.66,95.73,0.86
+gta,71116,100,A*,PASS,235.39,20590.16,47895.16,99.8843,0.82
+gta,71116,100,ALT (k=8),PASS,2521.98,3331.67,7814.16,30.3676,2.7
