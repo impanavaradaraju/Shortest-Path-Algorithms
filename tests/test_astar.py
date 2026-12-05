@@ -32,17 +32,21 @@ def test_astar_unreachable():
 
 
 def test_astar_geographic_distance_weights():
-    coords = [
-        (43.6500, -79.3800),
-        (43.6550, -79.3800),
-        (43.6500, -79.3700),
-        (43.6550, -79.3700),
+    coords = [  # (lon, lat), matching the loaders
+        (-79.3800, 43.6500),
+        (-79.3800, 43.6550),
+        (-79.3700, 43.6500),
+        (-79.3700, 43.6550),
     ]
+
+    def hv(a, b):
+        return haversine_m(a[1], a[0], b[1], b[0])
+
     edges = [
-        (0, 1, haversine_m(*coords[0], *coords[1])),
-        (1, 3, haversine_m(*coords[1], *coords[3])),
-        (0, 2, haversine_m(*coords[0], *coords[2]) * 1.5),
-        (2, 3, haversine_m(*coords[2], *coords[3]) * 1.5),
+        (0, 1, hv(coords[0], coords[1])),
+        (1, 3, hv(coords[1], coords[3])),
+        (0, 2, hv(coords[0], coords[2]) * 1.5),
+        (2, 3, hv(coords[2], coords[3]) * 1.5),
     ]
     g = DummyGraph(4, edges, coords=coords)
     ref = dijkstra(g, 0, 3, return_path=True)

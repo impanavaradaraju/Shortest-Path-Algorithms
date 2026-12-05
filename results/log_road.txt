@@ -1,0 +1,16 @@
+
+=== toronto (n=27,320, target_pairs=1000) ===
+  Preprocessing: Bidir=53.5 ms | A*=245.9 ms (vmax=1.00) | ALT(k=8)=2062.4 ms (13.35 MB)
+  [PASS] Dijkstra       | settled= 13,494.3 | heap= 30,774.3 | mean= 59.92 ms (med=59.61, p95=116.53) | 1.00x mean, 1.00x median
+  [PASS] Bidirectional  | settled=  9,988.1 | heap= 22,889.9 | mean= 67.98 ms (med=55.35, p95=158.94) | 0.88x mean, 1.08x median
+  [PASS] A*             | settled=  3,283.7 | heap=  7,965.3 | mean= 43.61 ms (med=33.27, p95=106.85) | 1.37x mean, 1.79x median
+  [PASS] ALT (k=8)      | settled=  1,220.0 | heap=  2,964.4 | mean= 23.22 ms (med=14.09, p95= 76.70) | 2.58x mean, 4.23x median
+
+=== gta (n=71,125, target_pairs=1000) ===
+  Preprocessing: Bidir=221.1 ms | A*=542.1 ms (vmax=1.00) | ALT(k=8)=5021.1 ms (35.70 MB)
+  [PASS] Dijkstra       | settled= 35,238.8 | heap= 78,903.6 | mean=160.44 ms (med=158.53, p95=312.12) | 1.00x mean, 1.00x median
+  [PASS] Bidirectional  | settled= 26,763.5 | heap= 60,150.2 | mean=172.42 ms (med=148.69, p95=384.51) | 0.93x mean, 1.07x median
+  [PASS] A*             | settled=  8,641.7 | heap= 20,313.2 | mean=119.47 ms (med=87.65, p95=303.60) | 1.34x mean, 1.81x median
+  [PASS] ALT (k=8)      | settled=  2,731.7 | heap=  6,439.7 | mean= 52.66 ms (med=31.42, p95=171.69) | 3.05x mean, 5.04x median
+
+Saved main benchmark results to results/bench_road.csv

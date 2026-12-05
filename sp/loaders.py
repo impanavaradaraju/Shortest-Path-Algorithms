@@ -114,9 +114,15 @@ def parse_dimacs_co(path: Path, n: int):
 def load_dimacs(region: str, kind: str) -> Graph:
     """region: 'NY' or 'FLA'; kind: 'd' (distance) or 't' (travel time)."""
     gr = _download_dimacs_asset(region, kind, "gr")
-    co = _download_dimacs_asset(region, "d", "co")
     n, edges = parse_dimacs_gr(gr)
-    coords = parse_dimacs_co(co, n)
+    try:
+        co = _download_dimacs_asset(region, "d", "co")
+        coords = parse_dimacs_co(co, n)
+    except RuntimeError as e:
+        # The .co mirrors are frequently offline; the graph is still usable
+        # for Dijkstra / Bidirectional / ALT (A* needs coordinates and is skipped).
+        print(f"  WARNING: coordinates unavailable, continuing without them ({e})")
+        coords = None
     g = build_graph(f"dimacs-{region.lower()}-{kind}", n, edges, coords, directed=True)
     return g.largest_component()
 
@@ -137,7 +143,10 @@ def load_snap() -> Graph:
     return g.largest_component()
 
 
-def make_random_like(ref: Graph, seed: int = 42) -> Graph:
+# NOTE: the seed must differ from the benchmark query seed (42); with the same seed the
+# benchmark would draw exactly the (u, v) pairs used to create edges, so every query
+# pair would be adjacent (distance 1).
+def make_random_like(ref: Graph, seed: int = 2026) -> Graph:
     rng = random.Random(seed)
     n, m = ref.n, ref.m // 2
     seen = set()

@@ -1,0 +1,8 @@
+
+=== random-er (n=77,360, target_pairs=300) ===
+  Preprocessing: Bidir=253.1 ms | A*=skipped (no coords) | ALT(k=8)=6451.6 ms (37.99 MB)
+  [PASS] Dijkstra       | settled= 36,393.8 | heap=105,841.2 | mean=266.25 ms (med=212.14, p95=764.75) | 1.00x mean, 1.00x median
+  [PASS] Bidirectional  | settled=    132.4 | heap=  1,718.8 | mean=  0.77 ms (med= 0.77, p95=  1.68) | 344.54x mean, 274.26x median
+  [PASS] ALT (k=8)      | settled= 11,222.9 | heap= 59,985.4 | mean=332.65 ms (med=379.38, p95=659.85) | 0.80x mean, 0.56x median
+
+Saved main benchmark results to results/bench_random.csv

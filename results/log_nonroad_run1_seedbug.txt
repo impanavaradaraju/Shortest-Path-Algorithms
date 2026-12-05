@@ -1,0 +1,14 @@
+
+=== snap-slashdot (n=77,360, target_pairs=300) ===
+  Preprocessing: Bidir=572.3 ms | A*=skipped (no coords) | ALT(k=8)=17233.5 ms (37.99 MB)
+  [PASS] Dijkstra       | settled= 38,301.0 | heap=107,909.4 | mean=2351.02 ms (med=664.72, p95=1057.46) | 1.00x mean, 1.00x median
+  [PASS] Bidirectional  | settled=     68.9 | heap=  3,480.6 | mean=  6.65 ms (med= 2.14, p95= 25.33) | 353.39x mean, 311.10x median
+  [PASS] ALT (k=8)      | settled= 15,521.3 | heap= 59,286.8 | mean=848.86 ms (med=829.73, p95=1604.04) | 2.77x mean, 0.80x median
+
+=== random-er (n=77,360, target_pairs=300) ===
+  Preprocessing: Bidir=801.5 ms | A*=skipped (no coords) | ALT(k=8)=23523.7 ms (37.99 MB)
+  [PASS] Dijkstra       | settled=      7.7 | heap=     90.0 | mean=  0.11 ms (med= 0.10, p95=  0.27) | 1.00x mean, 1.00x median
+  [PASS] Bidirectional  | settled=      1.0 | heap=     15.8 | mean=  0.03 ms (med= 0.03, p95=  0.04) | 3.97x mean, 3.53x median
+  [PASS] ALT (k=8)      | settled=      2.1 | heap=     16.7 | mean=  0.26 ms (med= 0.23, p95=  0.49) | 0.43x mean, 0.42x median
+
+Saved main benchmark results to results/bench_nonroad.csv

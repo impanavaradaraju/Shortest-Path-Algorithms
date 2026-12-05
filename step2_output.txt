@@ -1,0 +1,2 @@
+[PASS] toronto: 100/100 match | avg settled=12,711 | ours 27.96 ms/query, networkx 42.95 ms/query
+[PASS] gta: 100/100 match | avg settled=38,652 | ours 62.97 ms/query, networkx 94.03 ms/query

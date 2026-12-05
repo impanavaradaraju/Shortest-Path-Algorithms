@@ -20,13 +20,16 @@ def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def _detect_coord_metric(coords):
-    """Return a straight-line distance function appropriate for the coordinate scale."""
+    """Return a straight-line distance function appropriate for the coordinate scale.
+
+    Coordinates are stored as (x, y) = (lon, lat) by the loaders.
+    """
     valid = [c for c in coords if c is not None]
     if not valid:
         return None
-    # Geographic degrees (lat, lon) have all coordinates within [-90, 90] x [-180, 180]
-    if all(-90.0 <= c[0] <= 90.0 and -180.0 <= c[1] <= 180.0 for c in valid):
-        return lambda a, b: haversine_m(a[0], a[1], b[0], b[1])
+    # Geographic degrees (lon, lat) have all coordinates within [-180, 180] x [-90, 90]
+    if all(-180.0 <= c[0] <= 180.0 and -90.0 <= c[1] <= 90.0 for c in valid):
+        return lambda a, b: haversine_m(a[1], a[0], b[1], b[0])
     return lambda a, b: math.hypot(a[0] - b[0], a[1] - b[1])
 
 

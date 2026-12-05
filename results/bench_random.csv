@@ -1,0 +1,10 @@
+graph,nodes,trip_length,pairs,algorithm,status,prep_ms,memory_mb,avg_settled,avg_heap_ops,mean_ms,median_ms,p95_ms,speedup_vs_dijkstra,speedup_median,breakeven_queries
+random-er,77360,all,300,Dijkstra,PASS,0.0,0.0,36393.75,105841.19,266.2455,212.1413,764.7459,1.0,1.0,0.0
+random-er,77360,all,300,Bidirectional,PASS,253.07,0.0,132.37,1718.85,0.7728,0.7735,1.6761,344.54,274.262,1.0
+random-er,77360,all,300,ALT (k=8),PASS,6451.6,37.987,11222.91,59985.44,332.6528,379.3822,659.8479,0.8,0.559,0.0
+random-er,77360,short,284,Dijkstra,PASS,0.0,0.0,34300.94,103302.63,257.3304,198.8418,763.3156,1.0,1.0,0.0
+random-er,77360,short,284,Bidirectional,PASS,253.07,0.0,124.3,1615.54,0.6869,0.7589,1.3203,374.601,262.03,1.0
+random-er,77360,short,284,ALT (k=8),PASS,6451.6,37.987,9227.17,56385.29,307.4255,368.6407,557.1482,0.837,0.539,0.0
+random-er,77360,long,16,Dijkstra,PASS,0.0,0.0,73541.19,150900.56,424.4882,339.3128,898.8018,1.0,1.0,0.0
+random-er,77360,long,16,Bidirectional,PASS,253.07,0.0,275.75,3552.69,2.2959,2.2414,3.592,184.89,151.384,0.6
+random-er,77360,long,16,ALT (k=8),PASS,6451.6,37.987,46647.19,123888.19,780.4373,665.1836,1239.8,0.544,0.51,0.0

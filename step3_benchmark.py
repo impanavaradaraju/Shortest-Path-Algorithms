@@ -35,6 +35,7 @@ def summarize_metrics(
     prep_ms: float,
     mem_mb: float,
     dijk_mean_ms: float,
+    dijk_median_ms: float,
 ) -> dict:
     count = len(records)
     passed = sum(1 for r in records if r["ok"])
@@ -46,6 +47,7 @@ def summarize_metrics(
     med_ms = statistics.median(time_vals) if time_vals else 0.0
     p95_ms = percentile(time_vals, 95.0)
     speedup = (dijk_mean_ms / mean_ms) if mean_ms > 0 else 0.0
+    speedup_med = (dijk_median_ms / med_ms) if med_ms > 0 else 0.0
 
     saved_per_q = dijk_mean_ms - mean_ms
     breakeven_q = (prep_ms / saved_per_q) if (prep_ms > 0 and saved_per_q > 0) else 0.0
@@ -65,6 +67,7 @@ def summarize_metrics(
         "median_ms": round(med_ms, 4),
         "p95_ms": round(p95_ms, 4),
         "speedup_vs_dijkstra": round(speedup, 3),
+        "speedup_median": round(speedup_med, 3),
         "breakeven_queries": round(breakeven_q, 1),
     }
 
@@ -144,8 +147,11 @@ def benchmark_graph(
     ablation_pairs: int,
 ) -> tuple[list[dict], list[dict]]:
     print(f"\n=== {g.name} (n={g.n:,}, target_pairs={num_pairs}) ===")
-    pairs, dijk_records = sample_connected_pairs(g, num_pairs, seed)
-    ref_dists = [r["distance"] for r in dijk_records]
+    pairs, sample_records = sample_connected_pairs(g, num_pairs, seed)
+    ref_dists = [r["distance"] for r in sample_records]
+    # Re-time Dijkstra under exactly the same conditions as the other algorithms
+    # (the sampling pass also absorbs warm-up effects).
+    dijk_records = run_single_alg(g, pairs, dijkstra, ref_dists, return_path)
     buckets = assign_trip_buckets(ref_dists)
 
     has_coords = bool(getattr(g, "coords", None)) and any(c is not None for c in g.coords)
@@ -206,16 +212,18 @@ def benchmark_graph(
             continue
         dijk_sub = [dijk_records[i] for i in idxs]
         dijk_mean = statistics.mean(r["ms"] for r in dijk_sub)
+        dijk_median = statistics.median(r["ms"] for r in dijk_sub)
 
         for alg_name, recs, prep_ms, mem_mb in alg_runs:
             sub_recs = [recs[i] for i in idxs]
-            row = summarize_metrics(g.name, g.n, alg_name, bucket, sub_recs, prep_ms, mem_mb, dijk_mean)
+            row = summarize_metrics(g.name, g.n, alg_name, bucket, sub_recs, prep_ms, mem_mb, dijk_mean, dijk_median)
             main_rows.append(row)
             if bucket == "all":
                 print(
                     f"  [{row['status']}] {alg_name:<14} | settled={row['avg_settled']:>9,.1f} | "
                     f"heap={row['avg_heap_ops']:>9,.1f} | mean={row['mean_ms']:>6.2f} ms "
-                    f"(med={row['median_ms']:>5.2f}, p95={row['p95_ms']:>6.2f}) | {row['speedup_vs_dijkstra']:.2f}x"
+                    f"(med={row['median_ms']:>5.2f}, p95={row['p95_ms']:>6.2f}) | {row['speedup_vs_dijkstra']:.2f}x mean, "
+                    f"{row['speedup_median']:.2f}x median"
                 )
 
     ablation_rows: list[dict] = []
@@ -272,7 +280,7 @@ def write_csv(path: Path, rows: list[dict]) -> None:
     if not rows:
         return
     with path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows.keys()))
+        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
 

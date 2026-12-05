@@ -24,3 +24,9 @@ cache/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Write-up and presentation (kept local, not published)
+REPORT.md
+results/REPORT_long_results_backup.md
+*.pptx
+~$*

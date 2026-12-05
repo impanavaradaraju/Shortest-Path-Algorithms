@@ -1,0 +1,8 @@
+
+=== dimacs-ny-d (n=264,346, target_pairs=200) ===
+  Preprocessing: Bidir=644.2 ms | A*=skipped (no coords) | ALT(k=8)=22442.9 ms (132.09 MB)
+  [PASS] Dijkstra       | settled=136,365.8 | heap=311,956.2 | mean=540.20 ms (med=489.57, p95=1117.55) | 1.00x mean, 1.00x median
+  [PASS] Bidirectional  | settled= 89,126.4 | heap=204,892.4 | mean=24337.37 ms (med=663.46, p95=1365.49) | 0.02x mean, 0.74x median
+  [PASS] ALT (k=8)      | settled= 10,338.1 | heap= 24,011.9 | mean=327.15 ms (med=129.98, p95=700.63) | 1.65x mean, 3.77x median
+
+Saved main benchmark results to results/bench_ny.csv
